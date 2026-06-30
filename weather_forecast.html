@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="CSS/main.css"></link>
+    <link rel="stylesheet" href="CSS/styles.css"></link>
+</head>
+<body>
+<header class="header">
+    <div class="container">
+        <div class="header__container">
+            <div class="header__logo">
+                <a href="weather_forecast.html" class="header__logo-link">
+                    <img src="Images/Logo.svg" alt="logo-skycast-pro">
+                </a>
+            </div>
+            <div class="header__theme-switcher">
+                <a href="#" id="theme-toggle" class="header__theme-switcher-link">
+                    <img src="Images/moon_button_dark-mode.svg" alt="moon-button-dark-mode">
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+<main class="main">
+   <div class="sidebar">
+    <section class="sidebar__search-section">
+        <h1 class="search-section__title">Weather Dashboard</h1>
+        <p class="search-section__manage-city">Manage your cities</p>
+        <input class="search-section__input-window" type="text" id="city-search" name="city-search"
+        placeholder="Enter a city name" autocomplete="address-level2">
+        <button id="search-btn" class="search-section__search-button button" type="button">
+            <a href="weather_forecast.html" class="button__magnifier-icon">
+                <img src="Images/magnifier.svg" alt="Magnifier-icon"></a>
+                <span class="button__text">Search city</span>
+            </button>
+    </section>
+    <hr class="sidebar__separator">
+
+    <section class="sidebar__saved-cities-section">
+        <h2 class="saved-cities-section__title">SAVED CITIES</h2>
+        <ul class="saved-cities-section__list">
+            <!--London-->
+            <li class="list-item-active">
+                <div class="city-details">
+                <a href="Images/Geo-icon-blue.svg" class="geo-icon__blue">
+                <img src="Images/Geo-icon-blue.svg" alt="Geo-icon-blue"></a>
+                <span class="city-name">London</span>
+                </div>
+                <span class="weather-temperature">12°C</span>
+            </li>
+             <!--Kuiv-->
+            <li class="list-item">
+                <div class="city-details">
+                <a href="Images/Ge-icon-transparent.svg" class="geo-icon__transparent">
+                <img src="Images/Ge-icon-transparent.svg" alt="Geo-icon-transparent"></a>
+                <span class="city-name">Kyiv</span>
+                </div>
+                <span class="weather-temperature">16°C</span>
+            </li>
+             <!--Madrid-->
+            <li class="list-item">
+                <div class="city-details">
+                <a href="Images/Ge-icon-transparent.svg" class="geo-icon__transparent">
+                <img src="Images/Ge-icon-transparent.svg" alt="Geo-icon-transparent"></a>
+                <span class="city-name">Madrid</span>
+                </div>
+                <span class="weather-temperature">20°C</span>
+            </li>
+             <!--Valencia-->
+            <li class="list-item">
+                <div class="city-details">
+                <a href="Images/Ge-icon-transparent.svg" class="geo-icon__transparent">
+                <img src="Images/Ge-icon-transparent.svg" alt="Geo-icon-transparent"></a>
+                <span class="city-name">Valencia</span>
+                </div>
+                <span class="weather-temperature">24°C</span>
+            </li>
+        </ul>
+    </section>
+
+    <footer class="sidebar__footer">
+        <div class="help-modal"><a href="weather_forecast.html" class="icons icons__help">
+                        <img src="Images/help-icon.svg" alt="help-icon">
+                    </a>
+                    <span class="icons__text">Help</span>
+        </div>
+        
+        <div class="log-out-modal"><a href="weather_forecast.html" class="icons icons__log-out">
+                        <img src="Images/log-out.svg" alt="log-out-icon"></a>
+                        <span class="icons__text">Log Out</span>
+        </div>
+    </footer>
+
+   </div> 
+   <div class="main-content">
+    <section class="forecast">
+        <h1>Today's Forecast</h1>
+        <p id="last-updated">last-updated: Never</p>
+    <div class="forecast-grid" id="forecast-grid">
+    </div>
+    </section>
+   </div>
+</main>
+
+<div class="modal-overlay" id="confirm-modal">
+    <div class="modal-box">
+        <h3>Deleting the city</h3>
+        <p>Are you sure you want to delete <strong id="modal-city-name"></strong>?</p>
+        <div class="modal-buttons">
+            <button class="btn-cancel" id="modal-cancel">No</button>
+            <button class="btn-confirm" id="modal-confirm">Yes, delete</button>
+        </div>
+    </div>
+</div>
+
+<script src="SCRIPTS/GetWeather.js"></script>
+<script src="SCRIPTS/ModalWindowManagement.js"></script>
+<script src="SCRIPTS/ThemeManagement.js"></script>
+<script src="SCRIPTS/apiGetWeather.js"></script>
+</body>
+</html>
