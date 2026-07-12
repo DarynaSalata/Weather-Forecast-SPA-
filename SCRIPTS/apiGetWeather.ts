@@ -25,6 +25,16 @@ interface WeatherData {
     current: CurrentWeather;
 }
 
+interface SearchSuggestion {
+    id: number;
+    name: string;
+    region: string;
+    country: string;
+    lat: number;
+    lon: number;
+    url: string;
+}
+
 const API_KEY: string = '2791d5058bf34ac1ade202214262206';
 const BASE_URL = "https://api.weatherapi.com/v1/current.json";
 
@@ -43,7 +53,7 @@ let cardToDelete: HTMLElement | null = null;
 
 async function fetchWeather(city: string): Promise<WeatherData | null> {
     try {
-        const response: Response = await fetch(`${BASE_URL}?key=${API_KEY}&q=${city}&aqi=no`);
+        const response: Response = await fetch(`${BASE_URL}?key=${API_KEY}&q=${encodeURIComponent(city)}&aqi=no`);
         if (!response.ok) {
             console.warn(`City not found or invalid query: ${city} (Status: ${response.status})`);
             return null;
@@ -54,6 +64,21 @@ async function fetchWeather(city: string): Promise<WeatherData | null> {
         console.error('Error fetching weather data:', error);
         return null;
     }
+}
+
+async function fetchCitySuggestions(query: string): Promise<SearchSuggestion[]>{
+    if (query.length < 3 ) return [];
+
+        try{
+            const response: Response = await fetch(`https://api.weatherapi.com/v1/search.json?key=${API_KEY}&q=${query}`);
+            if (!response.ok) return [];
+
+            const data: SearchSuggestion[] = await response.json();
+            return data;
+        } catch (error) {
+            console.error('Error fetching city suggestions:', error);
+            return[];
+         }
 }
 
 function addCityToSidebar(data: WeatherData): void {
@@ -109,7 +134,7 @@ function createWeatherCard(data: WeatherData): void {
 
     const cardHTML: string = `
     <article class="weather-card" data-city="${cityName.toLowerCase()}" data-updated-time="${localTimeStr}">
-        <button class="close-weather-btn" aria-label="Close-card">x</button>
+        <button type="button" class="close-weather-btn" aria-label="Close-card">x</button>
         <h1 class="city-name">${cityName}</h1>
         <h2 class="country-name">${countryName}</h2>
         <div class="weather-icon-box">
@@ -139,7 +164,7 @@ function createWeatherCard(data: WeatherData): void {
     forecastGrid.insertAdjacentHTML('afterbegin', cardHTML);
 
     const rotationAngle: number = windDegree + 180;
-    const lastCard = forecastGrid.lastElementChild as HTMLElement | null;
+    const lastCard = forecastGrid.firstElementChild as HTMLElement | null;
     
     if (lastCard) {
         const arrow = lastCard.querySelector('.wind-arrow') as HTMLElement | null;
@@ -192,6 +217,7 @@ function initCloseButton(): void {
     const closeButtons: NodeListOf<HTMLButtonElement> = document.querySelectorAll('.close-weather-btn');
     closeButtons.forEach((btn: HTMLButtonElement): void => {
         btn.onclick = (e: MouseEvent): void => {
+
             const target = e.target as HTMLElement;
             const currentCard = target.closest('.weather-card') as HTMLElement | null;
             if (!currentCard) return;
@@ -217,7 +243,11 @@ if (modalCancelBtn) {
 }
 
 if (modalConfirmBtn) {
-    modalConfirmBtn.onclick = (): void => {
+    modalConfirmBtn.onclick = (event: MouseEvent): void => {
+
+        event.preventDefault();
+        event.stopPropagation();
+
         if (cardToDelete && savedCitiesList && forecastGrid) {
             const cityAttr: string | null = cardToDelete.getAttribute('data-city');
             
@@ -259,3 +289,65 @@ function updateGlobalTime(): void {
         lastUpdatedText.textContent = 'last-updated: Never';
     }
 }
+
+const suggestionsBox = document.createElement('ul');
+suggestionsBox.className = 'suggestions-box';
+suggestionsBox.style.display = 'none';
+
+if (searchInput) {
+    searchInput.insertAdjacentElement('afterend', suggestionsBox);
+}
+
+if (searchInput) {
+    searchInput.addEventListener('input', async (): Promise<void> => {
+        const query: string = searchInput.value.trim();
+        
+        if (query.length < 3) {
+            suggestionsBox.innerHTML = '';
+            suggestionsBox.style.display = 'none';
+            return;
+        }
+
+        const suggestions: SearchSuggestion[] = await fetchCitySuggestions(query);
+
+        if (suggestions.length === 0) {
+            suggestionsBox.innerHTML = '<li class="suggestion-item no-results">No cities found</li>';
+            suggestionsBox.style.display = 'block';
+            return;
+        }
+
+        suggestionsBox.innerHTML = suggestions.map((city: SearchSuggestion) => `
+    <li class="suggestion-item" data-city-name="${city.name}, ${city.country}">
+        <span class="suggest-city">${city.name}</span>, 
+        <span class="suggest-country">${city.country}</span>
+    </li>`).join('');
+
+        suggestionsBox.style.display = 'block';
+    });
+}
+
+suggestionsBox.addEventListener('click', async (e: MouseEvent): Promise<void> => {
+    const target = e.target as HTMLElement;
+    const item = target.closest('.suggestion-item') as HTMLElement | null;
+    
+    if (item && !item.classList.contains('no-results') && searchInput) {
+        const cityName = item.getAttribute('data-city-name');
+        
+        if (cityName) {
+            searchInput.value = cityName;
+            suggestionsBox.innerHTML = '';
+            suggestionsBox.style.display = 'none';
+            if (searchForm) {
+                searchForm.requestSubmit();
+            }
+        }
+    }
+});
+
+document.addEventListener('click', (e: MouseEvent): void => {
+    const target = e.target as HTMLElement;
+    if (searchInput && !searchInput.contains(target) && !suggestionsBox.contains(target)) {
+        suggestionsBox.style.display = 'none';
+    }
+});
+

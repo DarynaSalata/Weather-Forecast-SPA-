@@ -17,10 +17,10 @@
                 </a>
             </div>
             <div class="header__theme-switcher">
-                <a href="#" id="theme-toggle" class="header__theme-switcher-link">
-                    <img src="Images/moon_button_dark-mode.svg" alt="moon-button-dark-mode">
-                </a>
-            </div>
+    <button type="button" id="theme-toggle" class="header__theme-switcher-link" style="background: none; border: none; padding: 0; cursor: pointer;">
+        <img src="Images/moon_button_dark-mode.svg" alt="moon-button-dark-mode">
+    </button>
+</div>
         </div>
     </div>
 </header>
@@ -47,17 +47,20 @@
     </section>
 
     <footer class="sidebar__footer">
-        <div class="help-modal"><a href="weather_forecast.html" class="icons icons__help">
-                        <img src="Images/help-icon.svg" alt="help-icon">
-                    </a>
-                    <span class="icons__text">Help</span>
-        </div>
-        
-        <div class="log-out-modal"><a href="weather_forecast.html" class="icons icons__log-out">
-                        <img src="Images/log-out.svg" alt="log-out-icon"></a>
-                        <span class="icons__text">Log Out</span>
-        </div>
-    </footer>
+    <div class="help-modal">
+        <button type="button" class="icons icons__help" style="background: none; border: none; padding: 0; cursor: pointer;">
+            <img src="Images/help-icon.svg" alt="help-icon">
+        </button>
+        <span class="icons__text">Help</span>
+    </div>
+    
+    <div class="log-out-modal">
+        <button type="button" class="icons icons__log-out" style="background: none; border: none; padding: 0; cursor: pointer;">
+            <img src="Images/log-out.svg" alt="log-out-icon">
+        </button>
+        <span class="icons__text">Log Out</span>
+    </div>
+</footer>
 
    </div> 
    <div class="main-content">
@@ -81,7 +84,7 @@
     </div>
 </div>
 
-<script src="SCRIPTS/DIST/ThemeManagement.js"></script>
-<script src="SCRIPTS/DIST/apiGetWeather.js"></script>
+<script type="module" src="SCRIPTS/ThemeManagement.ts"></script>
+<script type="module" src="SCRIPTS/apiGetWeather.ts"></script>
 </body>
 </html>

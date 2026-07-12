@@ -9,12 +9,10 @@ document.addEventListener('DOMContentLoaded', (): void => {
     }
 
     if (themeToggleBtn) {
-        themeToggleBtn.addEventListener('click', (event: MouseEvent): void => {
-        event.preventDefault();
-
+    themeToggleBtn.addEventListener('click', (): void => {
         body.classList.toggle('dark-mode');
 
-       if (body.classList.contains('dark-mode')) {
+        if (body.classList.contains('dark-mode')) {
             localStorage.setItem('theme', 'dark');
         } else {
             localStorage.setItem('theme', 'light');
