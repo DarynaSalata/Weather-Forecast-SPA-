@@ -7,8 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
         body.classList.add('dark-mode');
     }
     if (themeToggleBtn) {
-        themeToggleBtn.addEventListener('click', (event) => {
-            event.preventDefault();
+        themeToggleBtn.addEventListener('click', () => {
             body.classList.toggle('dark-mode');
             if (body.classList.contains('dark-mode')) {
                 localStorage.setItem('theme', 'dark');
