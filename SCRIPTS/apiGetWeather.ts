@@ -243,10 +243,7 @@ if (modalCancelBtn) {
 }
 
 if (modalConfirmBtn) {
-    modalConfirmBtn.onclick = (event: MouseEvent): void => {
-
-        event.preventDefault();
-        event.stopPropagation();
+    modalConfirmBtn.onclick = (): void => {
 
         if (cardToDelete && savedCitiesList && forecastGrid) {
             const cityAttr: string | null = cardToDelete.getAttribute('data-city');
