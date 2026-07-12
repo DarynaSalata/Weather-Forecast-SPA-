@@ -83,6 +83,55 @@
         </div>
     </div>
 </div>
+<div class="modal-overlay" id="detail-modal">
+    <div class="detail-modal-box">
+        <div class="detail-modal-header">
+            <div class="detail-header-content">
+                <h2 id="det-city">San Francisco</h2>
+                <p id="det-region-country">California, United States</p>
+            </div>
+        </div>
+        <div class="detail-modal-main-info">
+            <div class="detail-temp-block">
+                <div id="det-temp" class="det-main-temp">19°C</div>
+                <div id="det-feels" class="det-feels-temp">FEELS LIKE 17°C</div>
+            </div>
+            <div class="detail-status-block">
+                <div class="status-title-row">
+                    <img id="det-icon" src="" alt="weather-icon">
+                    <span id="det-status">Partly Cloudy</span>
+                </div>
+                <p id="det-time" class="det-update-time">Last updated: 14:32 PM</p>
+            </div>
+            <div class="detail-coords-block">
+                <span class="coords-header">COORDINATES</span>
+                <p id="det-lat">Lat: 37.7749° N</p>
+                <p id="det-lon">Long: 122.4194° W</p>
+            </div>
+        </div>
+        <div class="detail-modal-grid">
+            <div class="info-grid-card">
+                <span class="grid-card-label">WIND SPEED</span>
+                <p id="det-wind" class="grid-card-value">14 km/h</p>
+                <p id="det-wind-dir" class="grid-card-sub">Direction: NW</p>
+            </div>
+            <div class="info-grid-card">
+                <span class="grid-card-label">HUMIDITY</span>
+                <p id="det-humidity" class="grid-card-value">65%</p>
+                <p class="grid-card-sub text-success">Optimal Range</p>
+            </div>
+            <div class="info-grid-card">
+                <span class="grid-card-label">PRESSURE</span>
+                <p id="det-pressure" class="grid-card-value">1012 hPa</p>
+                <p class="grid-card-sub">Stable</p>
+            </div>
+        </div>
+        <div class="detail-modal-footer">
+            <span class="view-forecast-link">View 7-day forecast</span>
+            <button type="button" id="detail-modal-close" class="btn-dismiss">Dismiss</button>
+        </div>
+    </div>
+</div>
 
 <script type="module" src="SCRIPTS/ThemeManagement.ts"></script>
 <script type="module" src="SCRIPTS/apiGetWeather.ts"></script>

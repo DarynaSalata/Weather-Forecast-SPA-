@@ -644,3 +644,257 @@ margin-bottom: 12px;
     background-color: #003D9B;
     color: white;
 }
+
+/* MODAL CARD FULL INFO */
+
+.detail-modal-box {
+    background: #FFFFFF;
+    border-radius: 16px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    max-width: 600px;
+    width: 100%;
+    overflow: hidden;
+    font-family: 'Helvetica', Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    animation: modalAppear 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalAppear {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* Верхня картка-банер з містом */
+.detail-modal-header {
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.95)), 
+                url('https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?q=80&w=1000&auto=format&fit=crop');
+    background-size: cover;
+    background-position: center;
+    padding: 64px 32px 16px 32px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.detail-header-content h2 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #051A3E;
+    margin: 0 0 4px 0;
+}
+
+.detail-header-content p {
+    font-size: 14px;
+    color: #003D9B;
+    font-weight: 500;
+    margin: 0;
+}
+
+/* Середній блок з температурою та координатами */
+.detail-modal-main-info {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr 1.2fr;
+    padding: 24px 32px;
+    align-items: center;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.det-main-temp {
+    font-size: 44px;
+    font-weight: 700;
+    color: #003D9B;
+    line-height: 1;
+}
+
+.det-feels-temp {
+    font-size: 11px;
+    font-weight: 700;
+    color: #737685;
+    margin-top: 6px;
+    text-transform: uppercase;
+}
+
+.detail-status-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-left: 1px solid rgba(0, 0, 0, 0.08);
+    padding-left: 20px;
+}
+
+.status-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #003D9B;
+}
+
+.status-title-row img {
+    width: 32px;
+    height: 32px;
+}
+
+.det-update-time {
+    font-size: 12px;
+    color: #737685;
+    margin: 4px 0 0 0;
+}
+
+/* Блок координат */
+.detail-coords-block {
+    background: #EDF2FF;
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.coords-header {
+    font-size: 10px;
+    font-weight: 700;
+    color: #434654;
+    letter-spacing: 0.5px;
+}
+
+.detail-coords-block p {
+    margin: 0;
+    font-size: 13px;
+    color: #051A3E;
+    font-weight: 500;
+}
+
+/* Нижня сітка з картками параметрів */
+.detail-modal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 24px 32px;
+    background-color: #FAF9FF;
+}
+
+.info-grid-card {
+    background: #FFFFFF;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.grid-card-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #737685;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+
+.grid-card-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #051A3E;
+    margin: 0 0 4px 0;
+}
+
+.grid-card-sub {
+    font-size: 12px;
+    color: #737685;
+    margin: 0;
+}
+
+.text-success {
+    color: #10B981 !important;
+    font-weight: 500;
+}
+
+/* Футер */
+.detail-modal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 32px 24px 32px;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.view-forecast-link {
+    font-size: 14px;
+    font-weight: 700;
+    color: #003D9B;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.view-forecast-link:hover {
+    text-decoration: underline;
+}
+
+.btn-dismiss {
+    background-color: #003D9B;
+    color: #FFFFFF;
+    padding: 12px 28px;
+    font-weight: 700;
+    font-size: 14px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-dismiss:hover {
+    background-color: #002A6B;
+}
+
+/* X on sidebar SAVEDCITIES */
+
+.sidebar-right-side {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.close-sidebar-btn {
+    background: none;
+    border: none;
+    color: #737685;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+    transition: color 0.2s ease;
+}
+
+.close-sidebar-btn:hover {
+    color: var(--text-main);
+}
+
+/* DARKMODE X on sidebar SAVEDCITIES */
+body.dark-mode .close-sidebar-btn {
+    color: #a1a1aa;
+}
+body.dark-mode .close-sidebar-btn:hover {
+    color: var(--text-muted);
+}
+
+/* DARK THEME_MODALFULLINFO */
+
+body.dark-mode .detail-modal-box {
+    background: #131318;
+}
+body.dark-mode .detail-modal-header {
+    background: linear-gradient(to bottom, rgba(19, 19, 24, 0.2), rgba(19, 19, 24, 1)), 
+    url('https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?q=80&w=1000&auto=format&fit=crop');
+    background-size: cover;
+}
+body.dark-mode .detail-header-content h2 { color: #F5F5F7; }
+body.dark-mode .detail-header-content p { color: #4D96FF; }
+body.dark-mode .det-main-temp { color: #4D96FF; }
+body.dark-mode .status-title-row { color: #4D96FF; }
+body.dark-mode .detail-modal-grid { background-color: #171723; }
+body.dark-mode .info-grid-card { background: #131318; border-color: rgba(255,255,255,0.05); }
+body.dark-mode .grid-card-value { color: #F5F5F7; }
+body.dark-mode .detail-coords-block { background: #2A2D36; }
+body.dark-mode .detail-coords-block p { color: #F5F5F7; }
+body.dark-mode .view-forecast-link { color: #4D96FF; }
+body.dark-mode .btn-dismiss { background-color: #4D96FF; color: #131318; }
