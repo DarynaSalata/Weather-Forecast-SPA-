@@ -9,13 +9,17 @@ interface CurrentWeather {
     wind_degree: number;
     wind_kph: number;
     wind_mph: number;
+    wind_dir: string;
     humidity: number;
     condition: WeatherCondition;
+    feelslike_c: number;
+    pressure_mb: number;
 }
 
 interface LocationData {
     name: string;
     country: string;
+    region: string;
     lat: number;
     lon: number;
 }
@@ -49,7 +53,11 @@ const modalCityName = document.getElementById('modal-city-name') as HTMLElement 
 const modalCancelBtn = document.getElementById('modal-cancel') as HTMLButtonElement | null;
 const modalConfirmBtn = document.getElementById('modal-confirm') as HTMLButtonElement | null;
 
+const detailModal = document.getElementById('detail-modal') as HTMLElement | null;
+const detailModalClose = document.getElementById('detail-modal-close') as HTMLButtonElement | null;
+
 let cardToDelete: HTMLElement | null = null;
+let sidebarItemToDelete: HTMLElement | null = null;
 
 async function fetchWeather(city: string): Promise<WeatherData | null> {
     try {
@@ -81,6 +89,32 @@ async function fetchCitySuggestions(query: string): Promise<SearchSuggestion[]>{
          }
 }
 
+function setupSidebarDeleteButton(sidebarItem: HTMLElement): void {
+    const btn = sidebarItem.querySelector('.close-sidebar-btn') as HTMLButtonElement | null;
+    if (!btn) return;
+
+    btn.onclick = (e: MouseEvent): void => {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const cityAttr = sidebarItem.getAttribute('data-city');
+        const cityNameEl = sidebarItem.querySelector('.city-name');
+        const cityName: string = cityNameEl ? cityNameEl.childNodes[0].textContent?.trim() || "" : "";
+        sidebarItemToDelete = sidebarItem;
+        
+        if (cityAttr && forecastGrid) {
+            cardToDelete = forecastGrid.querySelector(`.weather-card[data-city="${cityAttr}"]`) as HTMLElement | null;
+        }
+
+        if (modalCityName) {
+            modalCityName.textContent = cityName;
+        }
+        if (confirmModal) {
+            confirmModal.classList.add('active');
+        }
+    };
+}
+
 function addCityToSidebar(data: WeatherData): void {
     if (!savedCitiesList) return;
 
@@ -107,10 +141,39 @@ function addCityToSidebar(data: WeatherData): void {
                 ${cityName}<span class="country-name-sidebar">, ${countryName}</span>
             </span>
         </div>
-        <span class="weather-temperature">${tempC}°C</span>
+        <div class="sidebar-right-side">
+            <span class="weather-temperature">${tempC}°C</span>
+            <button type="button" class="close-sidebar-btn" aria-label="Delete-city">x</button>
+        </div>
     </li>`;
 
     savedCitiesList.insertAdjacentHTML('afterbegin', cityHTML);
+
+const newSidebarItem = savedCitiesList.firstElementChild as HTMLElement | null;
+    if (newSidebarItem) {
+        setupSidebarDeleteButton(newSidebarItem);
+    }
+}
+
+function setupCardDeleteButton(card: HTMLElement): void {
+    const btn = card.querySelector('.close-weather-btn') as HTMLButtonElement | null;
+    if (!btn) return;
+
+    btn.onclick = (e: MouseEvent): void => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const cityNameEl = card.querySelector('.city-name');
+        const cityName: string = cityNameEl ? cityNameEl.textContent || "" : "";
+        cardToDelete = card;
+
+        if (modalCityName) {
+            modalCityName.textContent = cityName;
+        }
+        if (confirmModal) {
+            confirmModal.classList.add('active');
+        }
+    };
 }
 
 function createWeatherCard(data: WeatherData): void {
@@ -121,7 +184,6 @@ function createWeatherCard(data: WeatherData): void {
     const countryName: string = data.location.country;
     const now = new Date();
     const localTimeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    const lastUpdated: string = data.current.last_updated;
     const cityLatitude: number = data.location.lat;
     const cityLongitude: number = data.location.lon;
     const windDegree: number = data.current.wind_degree;
@@ -177,13 +239,18 @@ function createWeatherCard(data: WeatherData): void {
         if (windSpeed) {
             windSpeed.textContent = ` ${wind_kph} km/h (${wind_mph} mph)`;
         }
+
+    lastCard.addEventListener('click', (e: MouseEvent): void => {
+        const target = e.target as HTMLElement;
+        if (target.closest('.close-weather-btn')) return;
+        openDetailModal(data, localTimeStr);
+    });
+        setupCardDeleteButton(lastCard);
     }
 
     if (lastUpdatedText) {
         lastUpdatedText.textContent = `last-updated: ${localTimeStr}`;
     }
-
-    initCloseButton();
 }
 
 if (searchForm && searchInput) {
@@ -204,62 +271,52 @@ if (searchForm && searchInput) {
         const weatherData: WeatherData | null = await fetchWeather(cityQuery);
 
         if (weatherData) {
-            createWeatherCard(weatherData);
-            addCityToSidebar(weatherData);
+            const normalizedCityName = weatherData.location.name.toLowerCase();
+            const existingCard = forecastGrid?.querySelector(`.weather-card[data-city="${normalizedCityName}"]`) as HTMLElement | null;
+
+            if (existingCard) {
+                updateExistingWeatherCard(existingCard, weatherData);
+                updateExistingSidebarItem(normalizedCityName, weatherData);
+            } else {
+                createWeatherCard(weatherData);
+                addCityToSidebar(weatherData);
+            }
             searchInput.value = "";
         }
 
-        if (submitBtn) submitBtn.disabled = false;
-    });
-}
-
-function initCloseButton(): void {
-    const closeButtons: NodeListOf<HTMLButtonElement> = document.querySelectorAll('.close-weather-btn');
-    closeButtons.forEach((btn: HTMLButtonElement): void => {
-        btn.onclick = (e: MouseEvent): void => {
-
-            const target = e.target as HTMLElement;
-            const currentCard = target.closest('.weather-card') as HTMLElement | null;
-            if (!currentCard) return;
-
-            const cityNameEl = currentCard.querySelector('.city-name');
-            const cityName: string = cityNameEl ? cityNameEl.textContent || "" : "";
-            cardToDelete = currentCard;
-
-            if (modalCityName) {
-                modalCityName.textContent = cityName;
-            }
-            if (confirmModal) {
-                confirmModal.classList.add('active');
-            }
-        };
+       if (submitBtn) submitBtn.disabled = false;
     });
 }
 
 if (modalCancelBtn) {
-    modalCancelBtn.onclick = (): void => {
+    modalCancelBtn.onclick = (e: MouseEvent): void => {
+        e.preventDefault();
+        e.stopPropagation();
         closeModal();
     };
 }
 
 if (modalConfirmBtn) {
-    modalConfirmBtn.onclick = (): void => {
+    modalConfirmBtn.onclick = (e: MouseEvent): void => {
+        e.preventDefault();
+        e.stopPropagation();
 
-        if (cardToDelete && savedCitiesList && forecastGrid) {
-            const cityAttr: string | null = cardToDelete.getAttribute('data-city');
-            
+       if (cardToDelete && !sidebarItemToDelete && savedCitiesList) {
+            const cityAttr = cardToDelete.getAttribute('data-city');
             if (cityAttr) {
                 const sidebarItem = savedCitiesList.querySelector(`[data-city="${cityAttr}"]`) as HTMLElement | null;
-                if (sidebarItem) {
-                    sidebarItem.remove();
-                }
+                if (sidebarItem) sidebarItem.remove();
             }
-            
+       }
+        if (cardToDelete) {
             cardToDelete.remove();
-            cardToDelete = null;
-
-            updateGlobalTime();
         }
+
+        if (sidebarItemToDelete) {
+            sidebarItemToDelete.remove();
+        }
+
+        updateGlobalTime();
         closeModal();
     };
 }
@@ -269,6 +326,7 @@ function closeModal(): void {
         confirmModal.classList.remove('active');
     }
     cardToDelete = null;
+    sidebarItemToDelete = null;
 }
 
 function updateGlobalTime(): void {
@@ -348,3 +406,104 @@ document.addEventListener('click', (e: MouseEvent): void => {
     }
 });
 
+function openDetailModal(data: WeatherData, requestTime: string): void {
+    if (!detailModal) return;
+
+    document.getElementById('det-city')!.textContent = data.location.name;
+    document.getElementById('det-region-country')!.textContent = `${data.location.region}, ${data.location.country}`;
+    document.getElementById('det-temp')!.textContent = `${Math.round(data.current.temp_c)}°C`;
+    document.getElementById('det-feels')!.textContent = `FEELS LIKE ${Math.round(data.current.feelslike_c)}°C`;
+    document.getElementById('det-status')!.textContent = data.current.condition.text;
+    document.getElementById('det-time')!.textContent = `Last updated: ${requestTime}`;
+    document.getElementById('det-lat')!.textContent = `Lat: ${data.location.lat}° N`;
+    document.getElementById('det-lon')!.textContent = `Long: ${data.location.lon}° W`;
+    
+    document.getElementById('det-wind')!.textContent = `${data.current.wind_kph} km/h`;
+    document.getElementById('det-wind-dir')!.textContent = `Direction: ${data.current.wind_dir}`;
+    document.getElementById('det-humidity')!.textContent = `${data.current.humidity}%`;
+    document.getElementById('det-pressure')!.textContent = `${data.current.pressure_mb} hPa`;
+
+    const detIcon = document.getElementById('det-icon') as HTMLImageElement | null;
+    if (detIcon) {
+        detIcon.src = `https:${data.current.condition.icon}`;
+        detIcon.alt = data.current.condition.text;
+    }
+
+    detailModal.classList.add('active');
+}
+
+if (detailModalClose) {
+    detailModalClose.onclick = (e: MouseEvent): void => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (detailModal) detailModal.classList.remove('active');
+    };
+}
+
+function updateExistingWeatherCard(card: HTMLElement, data: WeatherData): void {
+    const now = new Date();
+    const localTimeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+    if (forecastGrid) {
+        forecastGrid.insertAdjacentElement('afterbegin', card);
+    }
+    
+    card.setAttribute('data-updated-time', localTimeStr);
+    card.querySelector('.weather-temp')!.textContent = `${data.current.temp_c}°C`;
+    card.querySelector('.humidity-value')!.textContent = `${data.current.humidity}%`;
+   
+    const img = card.querySelector('.weather-icon-box img') as HTMLImageElement | null;
+    if (img) {
+        img.src = `https:${data.current.condition.icon}`;
+        img.alt = data.current.condition.text;
+        img.title = data.current.condition.text;
+    }
+
+    const arrow = card.querySelector('.wind-arrow') as HTMLElement | null;
+    const windSpeed = card.querySelector('.wind-speed') as HTMLElement | null;
+    if (arrow) {
+        const rotationAngle: number = data.current.wind_degree + 180;
+        arrow.style.transform = `rotate(${rotationAngle}deg)`;
+    }
+    if (windSpeed) {
+        windSpeed.textContent = ` ${data.current.wind_kph} km/h (${data.current.wind_mph} mph)`;
+    }
+
+    if (lastUpdatedText) {
+        lastUpdatedText.textContent = `last-updated: ${localTimeStr}`;
+    }
+
+    const newCardClone = card.cloneNode(true) as HTMLElement;
+    card.parentNode?.replaceChild(newCardClone, card);
+    
+    newCardClone.addEventListener('click', (e: MouseEvent): void => {
+        if ((e.target as HTMLElement).closest('.close-weather-btn')) return;
+        openDetailModal(data, localTimeStr);
+    });
+
+    setupCardDeleteButton(newCardClone);
+}
+
+function updateExistingSidebarItem(cityAttr: string, data: WeatherData): void {
+    if (!savedCitiesList) return;
+
+    const currentActiveItems: NodeListOf<HTMLElement> = savedCitiesList.querySelectorAll('.list-item-active');
+    currentActiveItems.forEach((item: HTMLElement): void => {
+        item.className = 'list-item';
+        const img = item.querySelector('.city-details img') as HTMLImageElement | null;
+        if (img) img.src = 'Images/Ge-icon-transparent.svg';
+    });
+
+    const existingSidebarItem = savedCitiesList.querySelector(`[data-city="${cityAttr}"]`) as HTMLElement | null;
+    if (existingSidebarItem) {
+        existingSidebarItem.className = 'list-item-active';
+        
+        const tempEl = existingSidebarItem.querySelector('.weather-temperature');
+        if (tempEl) tempEl.textContent = `${Math.round(data.current.temp_c)}°C`;
+        
+        const img = existingSidebarItem.querySelector('.city-details img') as HTMLImageElement | null;
+        if (img) img.src = 'Images/Geo-icon-blue.svg';
+
+        savedCitiesList.insertAdjacentElement('afterbegin', existingSidebarItem);
+    }
+}
