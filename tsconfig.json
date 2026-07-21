@@ -2,14 +2,12 @@
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
-    "moduleResolution": "Node", 
-    "rootDir": "./SCRIPTS",
-    "outDir": "./SCRIPTS/DIST",
+    "moduleResolution": "bundler",
     "strict": true,
+    "jsx": "preserve",
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["SCRIPTS/**/*"],
-  "exclude": ["SCRIPTS/DIST/**/*"]
+  "include": ["SCRIPTS/**/*", "vite-env.d.ts"]
 }
