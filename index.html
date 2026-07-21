@@ -3,9 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="CSS/main.css">
-    <link rel="stylesheet" href="CSS/styles.css">
+    <title>SkyCast Pro - Weather Dashboard</title>
+    <script>
+    if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark-mode');
+        }
+        </script>
+    <link rel="stylesheet" href="/scss/main.scss">
 </head>
 <body>
 <header class="header">
@@ -13,127 +17,136 @@
         <div class="header__container">
             <div class="header__logo">
                 <a href="weather_forecast.html" class="header__logo-link">
-                    <img src="Images/Logo.svg" alt="logo-skycast-pro">
+                    <img src="Images/Logo.svg" alt="SkyCast Pro Logo">
                 </a>
             </div>
-            <div class="header__theme-switcher">
-    <button type="button" id="theme-toggle" class="header__theme-switcher-link" style="background: none; border: none; padding: 0; cursor: pointer;">
-        <img src="Images/moon_button_dark-mode.svg" alt="moon-button-dark-mode">
-    </button>
-</div>
+            <div class="header__right">
+                <div class="header__theme-switcher">
+                    <button type="button" id="theme-toggle" class="header__theme-switcher-link" aria-label="Toggle dark mode">
+                        <img src="Images/moon_button_dark-mode.svg" alt="Moon icon">
+                    </button>
+                </div>
+                <button type="button" id="burger-toggle" class="button-burger" aria-label="Toggle menu">
+                    <span class="button-burger__line"></span>
+                    <span class="button-burger__line"></span>
+                    <span class="button-burger__line"></span>
+                </button>
+            </div>
         </div>
     </div>
 </header>
 <main class="main">
-   <div class="sidebar">
-    <section class="sidebar__search-section">
+    <section class="search-section">
         <h1 class="search-section__title">Weather Dashboard</h1>
         <p class="search-section__manage-city">Manage your cities</p>
         <form id="search-form">
+            <label for="city-search" class="visually-hidden">Search city name</label>
             <input class="search-section__input-window" type="text" id="city-search" name="city-search"
-        placeholder="Enter a city name" autocomplete="off">
-        <button id="search-btn" class="search-section__search-button button" type="submit">
+                   placeholder="Enter a city name" autocomplete="off">
+            <button id="search-btn" class="search-section__search-button button" type="submit">
                 <img src="Images/magnifier.svg" alt="Magnifier-icon" class="button__magnifier-icon">
                 <span class="button__text">Search city</span>
             </button>
         </form>
     </section>
+   <div class="sidebar">
+    <div class="sidebar__logo">
+        <a href="weather_forecast.html" class="sidebar__logo-link">
+            <img src="Images/Logo.svg" alt="SkyCast Pro Logo">
+        </a>
+    </div>
     <hr class="sidebar__separator">
-
-    <section class="sidebar__saved-cities-section">
-        <h2 class="saved-cities-section__title">SAVED CITIES</h2>
-        <ul class="saved-cities-section__list" id="saved-cities-list">
-        </ul>
-    </section>
-
+    <section class="sidebar__saved-cities-section saved-cities-section">
+            <h2 class="saved-cities-section__title">SAVED CITIES</h2>
+            <ul class="saved-cities-section__list" id="saved-cities-list">
+            </ul>
+        </section>
     <footer class="sidebar__footer">
-    <div class="help-modal">
-        <button type="button" class="icons icons__help" style="background: none; border: none; padding: 0; cursor: pointer;">
-            <img src="Images/help-icon.svg" alt="help-icon">
-        </button>
-        <span class="icons__text">Help</span>
-    </div>
-    
-    <div class="log-out-modal">
-        <button type="button" class="icons icons__log-out" style="background: none; border: none; padding: 0; cursor: pointer;">
-            <img src="Images/log-out.svg" alt="log-out-icon">
-        </button>
-        <span class="icons__text">Log Out</span>
-    </div>
-</footer>
-
-   </div> 
+        <div class="sidebar__footer-item">
+            <button type="button" class="sidebar__footer-btn" aria-label="Help Information">
+                <img src="Images/help-icon.svg" alt="" class="sidebar__footer-icon">
+            </button>
+            <span class="sidebar__footer-text">Help</span>
+        </div>
+    <div class="sidebar__footer-item">
+            <button type="button" class="sidebar__footer-btn" aria-label="Log Out">
+                <img src="Images/log-out.svg" alt="" class="sidebar__footer-icon">
+            </button>
+            <span class="sidebar__footer-text">Log Out</span>
+     </div>
+    </footer>
+</div>
    <div class="main-content">
     <section class="forecast">
-        <h1>Today's Forecast</h1>
-        <p id="last-updated">last-updated: Never</p>
-    <div class="forecast-grid" id="forecast-grid">
-    </div>
+        <h2 class="forecast__title">Today's Forecast</h2>
+        <p id="last-updated" class="forecast__last-updated">Last updated: Never</p>
+        <div class="forecast-grid" id="forecast-grid"></div>
     </section>
    </div>
 </main>
-
-<div class="modal-overlay" id="confirm-modal">
-    <div class="modal-box">
-        <h3>Deleting the city</h3>
-        <p>Are you sure you want to delete <strong id="modal-city-name"></strong>?</p>
-        <div class="modal-buttons">
-            <button type="button" class="btn-cancel" id="modal-cancel">No</button>
-            <button type="button" class="btn-confirm" id="modal-confirm">Yes, delete</button>
+<div class="modal" id="confirm-modal">
+    <div class="modal__box modal__box--confirm">
+        <h3 class="modal__title">Deleting the city</h3>
+        <p class="modal__text">Are you sure you want to delete <strong id="modal-city-name"></strong>?</p>
+        <div class="modal__buttons">
+            <button type="button" class="modal__btn modal__btn--cancel" id="modal-cancel">No</button>
+            <button type="button" class="modal__btn modal__btn--confirm" id="modal-confirm">Yes, delete</button>
         </div>
     </div>
 </div>
-<div class="modal-overlay" id="detail-modal">
-    <div class="detail-modal-box">
-        <div class="detail-modal-header">
-            <div class="detail-header-content">
-                <h2 id="det-city">San Francisco</h2>
-                <p id="det-region-country">California, United States</p>
+
+<div class="modal" id="detail-modal">
+    <div class="modal__box modal__box--detail">
+        <div class="modal__header" id="det-modal-banner">
+            <div class="modal__header-content">
+                <h2 class="modal__city" id="det-city">San Francisco</h2>
+                <p class="modal__region" id="det-region-country">California, United States</p>
             </div>
         </div>
-        <div class="detail-modal-main-info">
-            <div class="detail-temp-block">
-                <div id="det-temp" class="det-main-temp">19°C</div>
-                <div id="det-feels" class="det-feels-temp">FEELS LIKE 17°C</div>
+        <section class="modal__main-info">
+            <div class="modal__temp-block">
+                <div class="modal__temp" id="det-temp">19°C</div>
+                <div class="modal__feels" id="det-feels">FEELS LIKE 17°C</div>
             </div>
-            <div class="detail-status-block">
-                <div class="status-title-row">
+            <div class="modal__status-block">
+                <div class="modal__status-row">
                     <img id="det-icon" src="" alt="weather-icon">
-                    <span id="det-status">Partly Cloudy</span>
+                    <span class="modal__status" id="det-status">Partly Cloudy</span>
                 </div>
-                <p id="det-time" class="det-update-time">Last updated: 14:32 PM</p>
+                <p class="modal__update-time" id="det-time">Last updated: 14:32 PM</p>
             </div>
-            <div class="detail-coords-block">
-                <span class="coords-header">COORDINATES</span>
-                <p id="det-lat">Lat: 37.7749° N</p>
-                <p id="det-lon">Long: 122.4194° W</p>
+            <div class="modal__coords-block">
+                <span class="modal__coords-header">COORDINATES</span>
+                <p class="modal__coords-item" id="det-lat">Lat: 37.7749° N</p>
+                <p class="modal__coords-item" id="det-lon">Long: 122.4194° W</p>
+            </div>
+        </section>
+        <div class="modal__grid">
+            <div class="modal__grid-card">
+                <span class="modal__grid-label">WIND SPEED</span>
+                <p class="modal__grid-value" id="det-wind">14 km/h</p>
+                <p class="modal__grid-sub" id="det-wind-dir">Direction: NW</p>
+            </div>
+            <div class="modal__grid-card">
+                <span class="modal__grid-label">HUMIDITY</span>
+                <p class="modal__grid-value" id="det-humidity">65%</p>
+                <p class="modal__grid-sub modal__grid-sub--success">Optimal Range</p>
+            </div>
+            <div class="modal__grid-card">
+                <span class="modal__grid-label">PRESSURE</span>
+                <p class="modal__grid-value" id="det-pressure">1012 hPa</p>
+                <p class="modal__grid-sub">Stable</p>
             </div>
         </div>
-        <div class="detail-modal-grid">
-            <div class="info-grid-card">
-                <span class="grid-card-label">WIND SPEED</span>
-                <p id="det-wind" class="grid-card-value">14 km/h</p>
-                <p id="det-wind-dir" class="grid-card-sub">Direction: NW</p>
-            </div>
-            <div class="info-grid-card">
-                <span class="grid-card-label">HUMIDITY</span>
-                <p id="det-humidity" class="grid-card-value">65%</p>
-                <p class="grid-card-sub text-success">Optimal Range</p>
-            </div>
-            <div class="info-grid-card">
-                <span class="grid-card-label">PRESSURE</span>
-                <p id="det-pressure" class="grid-card-value">1012 hPa</p>
-                <p class="grid-card-sub">Stable</p>
-            </div>
-        </div>
-        <div class="detail-modal-footer">
-            <span class="view-forecast-link">View 7-day forecast</span>
-            <button type="button" id="detail-modal-close" class="btn-dismiss">Dismiss</button>
+        <div class="modal__footer">
+            <span class="modal__link">View 7-day forecast</span>
+            <button type="button" class="modal__btn modal__btn--dismiss" id="detail-modal-close">Dismiss</button>
         </div>
     </div>
 </div>
 
 <script type="module" src="SCRIPTS/ThemeManagement.ts"></script>
 <script type="module" src="SCRIPTS/apiGetWeather.ts"></script>
+<script type="module" src="SCRIPTS/SidebarManagement.ts"></script>
 </body>
 </html>
